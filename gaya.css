@@ -82,3 +82,13 @@ dialog{border:0;border-radius:12px;padding:24px;max-width:560px;width:calc(100% 
 @media(max-width:680px){.lebar{padding:0 16px}header .lebar{grid-template-columns:1fr auto;padding-top:10px}nav{grid-row:2;grid-column:1/-1;gap:24px}nav button{padding:8px 0}h1{font-size:25px}.judul.bawah{grid-template-columns:minmax(0,1fr)}#jenis{justify-self:start}#kartu2{grid-template-columns:minmax(0,1fr)}.brs>div{flex-wrap:wrap}.brs select{max-width:128px}#teks,.brs textarea,input:not([type=range],[type=checkbox],[type=radio]),select{font-size:16px!important}.kendali{gap:6px}#unduh{padding:0 10px}}
 #putar svg,.sr button svg{fill:currentColor}
 @media(max-height:1080px){aside{position:static}}
+.baris-kunci+.sub,.galat+.sub{margin-top:8px}.galat{margin-top:8px}
+.atur .sub a{color:var(--mr);font-weight:600}
+#kuncian{display:grid;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--gr);border-radius:8px;background:var(--bg)}
+.baris-kunci{display:flex;gap:8px;align-items:center;justify-content:space-between}.baris-kunci input{flex:1;min-width:0}
+.galat{font-size:13px;font-weight:500;color:var(--mr2)}
+.ib.tunggu{animation:kedip 1s ease-in-out infinite alternate}@keyframes kedip{to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.ib.tunggu{animation:none;opacity:.4}}
+dialog h3{font-size:15px;color:var(--ink);margin:14px 0 6px}dialog{max-height:calc(100dvh - 32px);overflow:auto}
+.baris-kunci input,#tulisgaya input{height:40px;border:1px solid var(--gr);border-radius:8px;background:#fff;padding:0 12px;font-size:14px}#tulisgaya input{width:100%;margin-top:10px}
+progress:indeterminate{background:var(--mr);animation:kedip 1s ease-in-out infinite alternate}progress:indeterminate::-webkit-progress-bar{background:var(--mr)}

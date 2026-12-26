@@ -5,7 +5,7 @@
 <meta name="description" content="Ubah naskah jadi rekaman suara siap pakai, gratis. Satu suara atau dialog dua pembicara, unduh sebagai WAV.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23c83228%27/%3E%3Cpath d=%27M8 13v6M13 8v16M18 11v10M23 14v4%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E"><link rel="stylesheet" href="gaya.css"></head><body>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23c83228%27/%3E%3Cpath d=%27M8 13v6M13 8v16M18 11v10M23 14v4%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3C/svg%3E"><link rel="stylesheet" href="gaya.css?v=3"></head><body>
 <header><div class="lebar">
  <button class="merek" data-ke="studio">SuaraNaskah</button>
  <nav aria-label="Navigasi utama"><button data-ke="studio">Studio</button><button data-ke="contoh">Contoh Naskah</button><button data-ke="riwayat">Riwayat</button></nav>
@@ -23,7 +23,8 @@
    <div class="kepala"><input id="judul" aria-label="Judul naskah" placeholder="Judul naskah rekaman…" autocomplete="off"><div class="meta"><span class="mono" id="hitung"></span><label><input type="checkbox" id="kurung" checked> Abaikan teks dalam kurung (...)</label></div></div>
    <div class="isi" id="satu"><textarea id="teks" aria-label="Isi naskah voiceover" placeholder="Ketik atau tempel naskah di sini…"></textarea>
     <div class="sisip"><p>Sisipkan jeda atau ekspresi suara:</p><div id="tag"></div><label for="gaya">Arahan gaya bicara & emosi</label><select id="gaya"></select>
-    <div id="sendiri" class="dua" hidden><label>Tempo <output id="tv"></output><input type="range" id="tempo" min="0.8" max="1.4" step="0.05" value="1.05"></label><label>Panjang jeda <output id="jv"></output><input type="range" id="jeda" min="0.5" max="2.5" step="0.1" value="1"></label></div></div></div>
+    <div id="sendiri" class="dua" hidden><label>Tempo <output id="tv"></output><input type="range" id="tempo" min="0.8" max="1.4" step="0.05" value="1.05"></label><label>Panjang jeda <output id="jv"></output><input type="range" id="jeda" min="0.5" max="2.5" step="0.1" value="1"></label></div>
+    <div id="tulisgaya" hidden><input id="arahan" aria-label="Arahan gaya bicara" maxlength="300" autocomplete="off" placeholder="Contoh: Santai, agak berbisik, seperti cerita ke sahabat"></div></div></div>
    <div class="isi" id="dialog" hidden><div id="baris"></div><button class="garis" id="tambah"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tambah Baris Dialog</button></div>
   </section>
   <aside>
@@ -33,6 +34,14 @@
    <section class="kartu atur"><h2>Pengaturan Suara</h2>
     <div id="a-satu"><p class="sub">Pilih dari 30 pengisi suara, bahasa, dan kualitas audio.</p></div>
     <div id="a-dialog" hidden><p class="sub">Atur nama, suara (dari 30 pilihan), dan pembawaan tiap pembicara.</p><div id="orang"></div></div>
+    <div><p class="lbl">Mesin suara</p><div class="tab penuh" id="mesin"><button data-mesin="gratis">Gratis</button><button data-mesin="gemini">Gemini</button></div><p class="sub" id="mesinket"></p>
+     <div id="kuncian" hidden>
+      <form id="isikunci"><label class="lbl" for="kunci">API key Gemini</label><div class="baris-kunci"><input id="kunci" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel API key di sini"><button class="hitam">Simpan</button></div>
+       <p id="salahkunci" class="galat" role="alert" hidden>Itu belum terlihat seperti API key. Salin lagi seluruhnya dari AI Studio.</p>
+       <p class="sub"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Ambil API key gratis di Google AI Studio</a>. Key hanya disimpan di browser ini dan dikirim langsung ke Google.</p></form>
+      <div id="adakunci" class="baris-kunci" hidden><p class="sub">API key tersimpan di browser ini.</p><button class="garis" id="hapuskunci">Hapus key</button></div>
+      <p class="sub">Naskah dikirim ke Google. Di paket gratis, Google bisa memakainya untuk mengembangkan produk, jadi jangan masukkan data rahasia. Mendengar contoh suara untuk pertama kali juga memakai satu jatah.</p>
+     </div></div>
     <div><p class="lbl">Kualitas suara</p><div class="tab penuh" id="mutu"><button data-m="8">Cepat & Jernih</button><button data-m="16">Lebih Halus</button></div><p class="sub" id="mutuket"></p></div>
     <div><label class="lbl" for="bahasa">Bahasa pembacaan</label><select id="bahasa"></select></div>
     <div id="pilihsuara"><p class="lbl ujung"><span>Pengisi suara</span><small>Terpilih: <b id="terpilih"></b></small></p><div class="tab penuh kecil" id="saring"></div><div id="daftar" role="radiogroup" aria-label="Pengisi suara"></div></div>
@@ -47,10 +56,12 @@
 <div id="h-contoh" hidden><div class="judul bawah"><div><h1 class="h2">Contoh Naskah Siap Rekam</h1><p>Pilih salah satu contoh naskah di bawah ini untuk langsung dimuat ke Studio beserta saran karakter suara dan intonasinya.</p></div><div class="tab" id="jenis"><button data-j="semua">Semua</button><button data-j="satu">Satu Suara</button><button data-j="dialog">Dialog Multi-Suara</button></div></div><div id="kartu2"></div></div>
 <div id="h-riwayat" hidden><div class="judul bawah"><div><h1 class="h2">Riwayat Rekaman</h1><p>Daftar naskah yang sudah pernah direkam. File audio tersedia untuk diputar dan diunduh selama sesi ini terbuka; naskahnya tersimpan agar mudah direkam ulang kapan saja.</p></div><span class="mono" id="jumlah"></span></div><div class="kartu" id="tabel"></div></div>
 </main>
-<footer><div class="lebar"><span>SuaraNaskah</span><button id="aturan">Aturan pakai & lisensi</button><span>Format keluaran audio WAV 44,1 kHz mono 16-bit</span></div></footer>
+<footer><div class="lebar"><span>SuaraNaskah</span><button id="aturan">Aturan pakai & lisensi</button><span>Format keluaran audio WAV mono 16-bit</span></div></footer>
 <dialog id="lisensi"><h2>Aturan pakai & lisensi</h2>
-<p>Suara dibuat dengan model terbuka <a href="https://huggingface.co/supertone-oss-archive/supertonic-3">Supertonic 3</a>. Pembuatnya tidak mengklaim hak atas audio yang kamu hasilkan, dan lisensinya tidak melarang video yang dimonetisasi. Yang wajib diikuti:</p>
+<h3>Mesin Gratis</h3><p>Suara dibuat dengan model terbuka <a href="https://huggingface.co/supertone-oss-archive/supertonic-3">Supertonic 3</a>. Pembuatnya tidak mengklaim hak atas audio yang kamu hasilkan, dan lisensinya tidak melarang video yang dimonetisasi. Yang wajib diikuti:</p>
 <ul><li>Beri tahu penonton bahwa suaranya buatan AI, misalnya tulis “Narasi memakai suara AI” di deskripsi video.</li><li>Jangan dipakai untuk melanggar hukum, meniru orang tanpa izin, menipu, menyebar hoaks, memfitnah, melecehkan, atau memberi nasihat medis.</li><li>Aturan lengkapnya ada di <a href="LISENSI-MODEL.txt">lisensi OpenRAIL-M</a>, dan itu yang berlaku.</li></ul>
-<p>Naskah diproses di perangkatmu dan tidak dikirim ke server mana pun.</p><button class="hitam" id="tutup">Tutup</button></dialog>
-<script src="angka.js"></script><script src="data.js"></script><script src="app.js"></script>
+<p>Naskah diproses di perangkatmu dan tidak dikirim ke server mana pun.</p>
+<h3>Mesin Gemini</h3><p>Suara dibuat oleh Google memakai API key milikmu, jadi <a href="https://ai.google.dev/gemini-api/terms">syarat Gemini API</a> berlaku untukmu. Google tidak mengklaim kepemilikan atas hasilnya.</p>
+<ul><li>Pengguna harus berusia 18 tahun ke atas.</li><li>Di paket gratis, naskah dan hasilnya bisa dipakai Google untuk mengembangkan produk dan bisa dibaca peninjau.</li><li>Pengguna di Eropa (EEA), Swiss, dan Inggris perlu memakai paket berbayar.</li><li>Tetap beri tahu penonton bahwa suaranya buatan AI.</li></ul><button class="hitam" id="tutup">Tutup</button></dialog>
+<script src="angka.js?v=3"></script><script src="data.js?v=3"></script><script src="gemini.js?v=3"></script><script src="app.js?v=3"></script>
 </body></html>
