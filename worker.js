@@ -30,21 +30,22 @@ async function muat(berkas){
   const js=async n=>JSON.parse(new TextDecoder().decode(await ambil('onnx/'+n)));
   cfg=await js('tts.json');indeks=await js('unicode_indexer.json');mesin=m;
 }
-async function muatGaya(v){
-  if(gaya[v])return gaya[v];
-  const j=JSON.parse(new TextDecoder().decode(await ambil('voice_styles/'+v+'.json')));
-  const T=s=>new ort.Tensor('float32',Float32Array.from(s.data.flat(Infinity)),s.dims);
-  return gaya[v]={ttl:T(j.style_ttl),dp:T(j.style_dp)};
+async function muatGaya(ids){
+  // satu suara asli, atau campuran rata dari beberapa suara asli
+  const k=ids.join('+');if(gaya[k])return gaya[k];
+  const js=await Promise.all(ids.map(async v=>JSON.parse(new TextDecoder().decode(await ambil('voice_styles/'+v+'.json')))));
+  const T=n=>{const d=js.map(j=>j[n].data.flat(Infinity)),o=new Float32Array(d[0].length);for(let i=0;i<o.length;i++)for(const x of d)o[i]+=x[i]/d.length;return new ort.Tensor('float32',o,js[0][n].dims)};
+  return gaya[k]={ttl:T('style_ttl'),dp:T('style_dp')};
 }
-function bersih(t){
+function bersih(t,bhs){
   t=t.normalize('NFKD').replace(/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\uFE0F\u200D♥☆♡©\\*~^{}<>]/gu,'')
    .replace(/[–‑—]/g,'-').replace(/[“”„]/g,'"').replace(/[‘’´`]/g,"'").replace(/[_\[\]|/#→←•]/g,' ').replace(/…/g,'...')
    .replace(/\s+([,.!?;:])/g,'$1').replace(/\s+/g,' ').trim();
   if(!/[.!?;:,'")\]}]$/.test(t))t+='.';
-  return '<id>'+t+'</id>';
+  return `<${bhs}>${t}</${bhs}>`;
 }
-async function ucap(teks,g,langkah,cepat){
-  const t=bersih(teks),L=t.length,F=(d,s)=>new ort.Tensor('float32',d,s);
+async function ucap(teks,bhs,g,langkah,cepat){
+  const t=bersih(teks,bhs),L=t.length,F=(d,s)=>new ort.Tensor('float32',d,s);
   const ids=new ort.Tensor('int64',BigInt64Array.from(t,(_,i)=>BigInt(indeks[t.charCodeAt(i)]??-1)),[1,L]);
   const tm=F(new Float32Array(L).fill(1),[1,1,L]);
   const[dp,te,ve,vo]=mesin;
@@ -68,12 +69,12 @@ onmessage=async({data:d})=>{
   if(d.t!=='buat')return;
   try{
     DASAR=d.dasar;ORTURL=d.ort;
-    await muat(d.berkas);const g=await muatGaya(d.suara);
+    await muat(d.berkas);
     kirim({t:'siap',id:d.id});
     for(let i=0;i<d.bagian.length;i++){
       await jeda();
       if(batal>=d.id)return kirim({t:'dibatalkan',id:d.id});
-      const w=await ucap(d.bagian[i],g,d.langkah,d.cepat);
+      const b=d.bagian[i],w=await ucap(b.teks,d.bahasa,await muatGaya(b.suara),d.langkah,b.cepat);
       kirim({t:'potong',id:d.id,i,w,sr:cfg.ae.sample_rate},[w.buffer]);
     }
     kirim({t:'selesai',id:d.id});
