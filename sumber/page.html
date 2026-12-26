@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suara Naskah</title>
+<meta name="description" content="Ubah naskah jadi suara, gratis. Tempel naskah, pilih suara, dengarkan, unduh.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Atkinson+Hyperlegible+Next:wght@400;600&display=swap">
+<style>
+:root{--tinta:#101a4a;--pena:#2440d8;--pena2:#1a30ac;--stabilo:#ffe84d;--kertas:#fff;--garis:#c9d2f7;--pudar:#56608f;--salah:#b3123c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--pena);color:var(--tinta);font:16px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px 40px}
+header{color:#fff;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;margin-bottom:20px}
+h1,h2,button,summary{font-family:Gabarito,system-ui,sans-serif}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:0;font-size:17px}
+.meja{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);background:var(--kertas);border-radius:6px 28px 6px 6px;overflow:hidden}
+.naskah{display:flex;flex-direction:column;min-height:520px;border-right:2px dashed var(--garis)}
+label,.jdl{font-weight:600}
+.atas{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px 0;min-height:58px}
+textarea,#baca{flex:1;width:100%;border:0;padding:10px 24px 20px;font:20px/1.75 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:inherit;background:none;resize:none;margin:0}
+textarea:focus{outline:0}.naskah:has(textarea:focus-visible){box-shadow:inset 0 0 0 3px var(--stabilo)}
+#baca{overflow:auto;max-height:62vh}#baca p{margin:0 0 .7em}
+#baca span{cursor:pointer;padding:.1em 0;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#baca span:hover{text-decoration:underline;text-decoration-color:var(--garis)}
+#baca span.kini{background:var(--stabilo)}
+.kaki{padding:12px 24px;color:var(--pudar);font-size:15px}
+.atur{padding:20px 24px 24px;display:flex;flex-direction:column;gap:20px}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;margin-bottom:8px}
+.suara{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.suara div{display:flex;border:2px solid var(--garis);border-radius:6px;align-items:stretch}
+.suara div:has(input:checked){border-color:var(--pena);background:var(--stabilo)}
+.suara label{flex:1;display:flex;align-items:center;min-height:44px;padding-left:12px;cursor:pointer;font-weight:400}
+.suara div:has(input:checked) label{font-weight:600}
+.suara div:has(input:focus-visible){outline:3px solid var(--tinta);outline-offset:2px}
+.suara input{position:absolute;opacity:0;pointer-events:none}
+.suara button{width:44px;border:0;background:none;color:var(--pena);cursor:pointer;display:grid;place-items:center}
+svg{fill:currentColor;display:block}
+.brs{display:flex;justify-content:space-between}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--pena)}
+.utama{background:var(--pena);color:#fff;border:0;border-radius:6px;min-height:56px;font-size:20px;font-weight:700;cursor:pointer;padding:8px 18px;width:100%}
+.utama:hover{background:var(--pena2)}.utama:disabled{background:var(--garis);color:var(--pudar);cursor:default}
+.tipis{background:none;border:0;color:var(--pena);font-size:16px;font-weight:500;cursor:pointer;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+:is(button,summary,a,input[type=range]):focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+progress{appearance:none;width:100%;height:12px;border:0;border-radius:6px;overflow:hidden;background:var(--garis)}
+progress::-webkit-progress-bar{background:var(--garis)}progress::-webkit-progress-value{background:var(--pena)}progress::-moz-progress-bar{background:var(--pena)}
+.catat{margin:0;color:var(--pudar);font-size:15px}
+#salah{color:var(--salah);font-weight:600;margin:0}
+#hasil{grid-column:1/-1;background:var(--stabilo);padding:16px 24px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:18px;align-items:center}
+#putar{width:60px;height:60px;border-radius:50%;border:0;background:var(--tinta);color:#fff;cursor:pointer;display:grid;place-items:center}
+#gel{width:100%;height:60px;display:block;cursor:pointer}
+#waktu{font-variant-numeric:tabular-nums}
+#unduh{width:auto;background:var(--tinta);display:inline-flex;align-items:center;text-decoration:none;font-family:Gabarito,system-ui,sans-serif}
+.info{color:#fff;margin-top:22px;max-width:760px}.info summary{cursor:pointer;font-size:18px;min-height:44px;display:list-item;padding-top:8px}
+.info a{color:var(--stabilo)}.info li{margin-bottom:6px}
+[hidden]{display:none!important}
+@media(max-width:820px){main{padding:20px 12px}.meja{grid-template-columns:minmax(0,1fr)}.naskah{min-height:340px;border-right:0;border-bottom:2px dashed var(--garis)}#hasil{grid-template-columns:auto minmax(0,1fr) auto}#unduh{grid-column:1/-1;justify-content:center}.atas,.kaki,.atur,#hasil{padding-left:16px;padding-right:16px}textarea,#baca{padding-left:16px;padding-right:16px;font-size:18px}}
+</style></head><body><main>
+<header><h1>Suara Naskah</h1><p>Tempel naskah, pilih suara, unduh audionya. Gratis, tanpa daftar.</p></header>
+<div class="meja">
+ <section class="naskah">
+  <div class="atas"><label for="teks">Naskah</label><button class="tipis" id="ubah" hidden>Ubah naskah</button></div>
+  <textarea id="teks" placeholder="Tempel naskah video lo di sini…" spellcheck="false"></textarea>
+  <div id="baca" hidden></div>
+  <div class="kaki" id="hitung"></div>
+ </section>
+ <section class="atur">
+  <fieldset><legend>Pilih suara</legend><div class="suara" id="suara"></div></fieldset>
+  <div><div class="brs"><label for="cepat">Kecepatan</label><output id="cepatv" for="cepat"></output></div><input type="range" id="cepat" min="0.8" max="1.4" step="0.05" value="1.05"></div>
+  <button class="utama" id="buat">Buat suara</button>
+  <div id="maju" hidden aria-live="polite"><p class="catat" id="ket"></p><progress id="bar" max="1" value="0"></progress><button class="tipis" id="stop">Batalkan</button></div>
+  <p id="salah" role="alert" hidden></p>
+  <p class="catat" id="pertama">Pertama kali dipakai, web ini mengunduh mesin suara sekitar __MB__ MB. Sesudahnya tersimpan di browser ini. Paling lancar di laptop atau PC.</p>
+ </section>
+ <section id="hasil" hidden aria-label="Hasil suara">
+  <button id="putar" aria-label="Putar"></button><canvas id="gel"></canvas><span id="waktu"></span><a class="utama" id="unduh">Unduh WAV</a>
+ </section>
+</div>
+<details class="info"><summary>Boleh dipakai buat video yang dimonetisasi?</summary>
+<p>Boleh. Suaranya dibuat model terbuka <a href="https://huggingface.co/supertone-oss-archive/supertonic-3">Supertonic 3</a>, dan pembuatnya tidak mengklaim hak atas audio yang lo hasilkan. Syaratnya, ikuti aturan pakai di <a href="https://huggingface.co/supertone-oss-archive/supertonic-3/blob/main/LICENSE">lisensi OpenRAIL-M</a>:</p>
+<ul><li>Beri tahu penonton bahwa suaranya buatan AI, misalnya tulis “Narasi memakai suara AI” di deskripsi video.</li><li>Jangan dipakai untuk meniru orang tanpa izin, menipu, menyebar hoaks, memfitnah, melecehkan, atau memberi nasihat medis.</li><li>Lisensi lengkapnya tetap yang berlaku.</li></ul>
+<p>Naskah lo diproses di perangkat ini dan tidak dikirim ke server mana pun.</p></details>
+</main>
+<script id="kerja" type="text/plain">__WORKER__</script>
+<script>
+{
+__ANGKA__
+const KONF=__KONF__;
+const CONTOH=__CONTOH__;
+const $=i=>document.getElementById(i);
+const IK={main:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',jeda:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+const SUARA=[...'12345'].flatMap(n=>[['F'+n,'Cewek '+n],['M'+n,'Cowok '+n]]);
+const simpan=(k,v)=>{try{localStorage.setItem('sn-'+k,v)}catch{}},ingat=k=>{try{return localStorage.getItem('sn-'+k)}catch{return null}};
+$('suara').innerHTML=SUARA.map(([id,n])=>`<div><label><input type="radio" name="s" value="${id}">${n}</label>${CONTOH[id]?`<button data-c="${id}" aria-label="Dengar contoh ${n}">${IK.main}</button>`:''}</div>`).join('');
+const pilih=ingat('suara');(document.querySelector(`input[value="${/^[FM][1-5]$/.test(pilih)?pilih:'F1'}"]`)).checked=true;
+$('teks').value=ingat('teks')??'Pernah nggak, lo beli kopi seharga Rp25.000, tapi rasanya biasa aja?\n\nDi video ini, gue bakal kasih tahu 3 cara bikin kopi enak di rumah. Modalnya kecil, hasilnya bikin nagih!';
+if(+ingat('cepat'))$('cepat').value=ingat('cepat');
+const jam=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const aud=new Audio(),contoh=new Audio();
+let w,id=0,bagian=[],hasil=[],mulai=[],puncak=[],url,t0,sibuk=false,total=0;
+function hitung(){
+  const t=$('teks').value,k=(t.match(/[\p{L}\p{N}]+/gu)||[]).length;
+  const d=rapikan(t).length/15/(+$('cepat').value/1.05);
+  $('hitung').textContent=k?`${k.toLocaleString('id')} kata, kira-kira ${d<60?Math.max(1,Math.round(d))+' detik':(d/60).toLocaleString('id',{maximumFractionDigits:1})+' menit'} audio`:'Belum ada naskah';
+  $('cepatv').textContent=(+$('cepat').value).toLocaleString('id',{minimumFractionDigits:2})+'×';
+  $('buat').disabled=sibuk||!k;
+}
+$('teks').oninput=()=>{simpan('teks',$('teks').value);hitung()};
+$('cepat').oninput=()=>{simpan('cepat',$('cepat').value);hitung()};
+$('suara').onchange=e=>simpan('suara',e.target.value);
+$('suara').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const lagi=!contoh.paused&&contoh.dataset.c===b.dataset.c;contoh.pause();aud.pause();if(!lagi){contoh.src='data:audio/mpeg;base64,'+CONTOH[b.dataset.c];contoh.dataset.c=b.dataset.c;contoh.play();b.innerHTML=IK.jeda}};
+contoh.onpause=()=>document.querySelectorAll('[data-c]').forEach(b=>b.innerHTML=IK.main);
+function mode(baca){$('teks').hidden=baca;$('baca').hidden=!baca;$('ubah').hidden=!baca}
+$('ubah').onclick=()=>{aud.pause();mode(false);$('teks').focus()};
+function kerja(s){sibuk=s;$('maju').hidden=!s;$('buat').hidden=s;hitung()}
+function gagal(p){
+  kerja(false);$('salah').hidden=false;
+  $('salah').textContent=/fetch|unduhan|import|network|load/i.test(p)?'Mesin suara gagal diunduh. Cek koneksi internet, lalu klik Buat suara lagi.':/memory|alloc|range/i.test(p)?'Memori perangkat tidak cukup. Tutup tab lain, atau coba di laptop atau PC.':'Suara gagal dibuat: '+p;
+  w?.terminate();w=null;
+}
+function pekerja(){
+  if(w)return w;
+  w=new Worker(URL.createObjectURL(new Blob([$('kerja').textContent],{type:'text/javascript'})));
+  w.onerror=e=>gagal(e.message||'mesin suara berhenti');
+  w.onmessage=({data:d})=>{
+    if(d.id&&d.id!==id)return;
+    if(d.t==='unduh'){$('bar').value=d.n/d.total;$('ket').textContent=d.n<d.total?`Menyiapkan mesin suara: ${Math.round(d.n/1e6)} dari ${Math.round(d.total/1e6)} MB`:'Menyalakan mesin suara…'}
+    if(d.t==='siap'){t0=performance.now();$('pertama').hidden=true;$('bar').value=0;$('ket').textContent=`Membuat suara: 0 dari ${bagian.length} bagian`}
+    if(d.t==='potong'){
+      hasil[d.i]=d.w;hasil.sr=d.sr;const n=d.i+1,h=bagian.reduce((a,b,i)=>a+(i<n?b.teks.length:0),0)/bagian.reduce((a,b)=>a+b.teks.length,0);
+      const s=(performance.now()-t0)/1e3*(1/h-1);$('bar').value=h;
+      $('ket').textContent=`Membuat suara: ${n} dari ${bagian.length} bagian${s>3?`, sisa sekitar ${s<90?Math.ceil(s)+' detik':Math.ceil(s/60)+' menit'}`:''}`;
+    }
+    if(d.t==='selesai')jadi();
+    if(d.t==='dibatalkan')kerja(false);
+    if(d.t==='gagal')gagal(d.pesan);
+  };
+  return w;
+}
+$('buat').onclick=()=>{
+  bagian=potong($('teks').value);if(!bagian.length)return;
+  aud.pause();contoh.pause();$('salah').hidden=true;$('hasil').hidden=true;mode(false);hasil=[];
+  $('ket').textContent='Menyiapkan mesin suara…';$('bar').value=0;kerja(true);
+  pekerja().postMessage({t:'buat',id:++id,bagian:bagian.map(b=>rapikan(b.teks)),suara:document.querySelector('[name=s]:checked').value,cepat:+$('cepat').value,langkah:KONF.langkah,dasar:KONF.dasar,ort:KONF.ort,berkas:KONF.berkas});
+};
+$('stop').onclick=()=>{w?.terminate();w=null;id++;kerja(false)};
+function wav(p,sr){
+  const b=new ArrayBuffer(44+p.length*2),v=new DataView(b),s=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  s(0,'RIFF');v.setUint32(4,36+p.length*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,p.length*2,true);
+  const q=new Int16Array(b,44);for(let i=0;i<p.length;i++)q[i]=Math.max(-1,Math.min(1,p[i]))*32767;
+  return new Blob([b],{type:'audio/wav'});
+}
+function jadi(){
+  const sr=hasil.sr,j=bagian.map((b,i)=>i?Math.round((b.baris?.6:.25)*sr):0);
+  const p=new Float32Array(hasil.reduce((a,b,i)=>a+b.length+j[i],0));let o=0;mulai=[];
+  hasil.forEach((h,i)=>{o+=j[i];mulai.push(o/sr);p.set(h,o);o+=h.length});
+  let mx=0;for(const x of p)mx=Math.max(mx,Math.abs(x));
+  if(mx>0){const g=.89/mx;for(let i=0;i<p.length;i++)p[i]*=g}
+  total=p.length/sr;
+  puncak=Array.from({length:400},(_,i)=>{let m=0;for(let k=Math.floor(i*p.length/400);k<(i+1)*p.length/400;k+=8)m=Math.max(m,Math.abs(p[k]||0));return m});
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(wav(p,sr));aud.src=url;
+  $('unduh').href=url;$('unduh').download=(bagian[0].teks.replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,5).join('-').toLowerCase()||'naskah')+'.wav';
+  const bk=$('baca');bk.replaceChildren();let pg;
+  bagian.forEach((b,i)=>{if(!pg||b.baris){pg=document.createElement('p');bk.append(pg)}const s=document.createElement('span');s.textContent=b.teks;s.onclick=()=>{aud.currentTime=mulai[i]+.001;aud.play()};pg.append(s,' ')});
+  kerja(false);mode(true);$('hasil').hidden=false;gambar();aud.play().catch(()=>{});
+}
+let kini=-1;
+function gambar(){
+  const c=$('gel'),W=c.clientWidth,H=60,r=devicePixelRatio||1;if(!W)return;
+  if(c.width!==Math.round(W*r)){c.width=W*r;c.height=H*r}
+  const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+  const n=Math.floor(W/5),f=total?aud.currentTime/total:0;
+  for(let i=0;i<n;i++){const h=Math.max(3,puncak[Math.floor(i/n*400)]*H);g.fillStyle=i/n<f?'#2440d8':'#101a4a55';g.fillRect(i*5,(H-h)/2,3,h)}
+  $('waktu').textContent=jam(aud.currentTime)+' / '+jam(total);
+  const t=aud.currentTime,k=t>0&&!aud.ended?mulai.findLastIndex(m=>m<=t):-1;
+  if(k!==kini||!$('baca').querySelector('.kini')){$('baca').querySelectorAll('span').forEach((s,i)=>s.classList.toggle('kini',i===k));const s=$('baca').querySelector('.kini'),b=$('baca');if(s&&k!==kini){const y=s.offsetTop-b.offsetTop;if(y<b.scrollTop||y+s.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=y-20}kini=k}
+  if(!aud.paused)requestAnimationFrame(gambar);
+}
+$('putar').onclick=()=>aud.paused?aud.play():aud.pause();
+const tombol=()=>{$('putar').innerHTML=aud.paused?IK.main:IK.jeda;$('putar').setAttribute('aria-label',aud.paused?'Putar':'Jeda');gambar()};
+aud.onplay=()=>{contoh.pause();tombol()};aud.onpause=aud.onended=aud.onseeked=tombol;tombol();
+$('gel').onclick=e=>{aud.currentTime=e.offsetX/$('gel').clientWidth*total};
+addEventListener('resize',gambar);hitung();
+}
+</script></body></html>
